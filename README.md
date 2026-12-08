@@ -174,29 +174,35 @@ SELECT * INTO [blob-output] FROM WithStatus
     ```
 
   - check: three `connected` lines, then one `sent` line per sensor every 10 seconds
-- **Azure portal → rideau-pw-iothub → Device management → Devices**
+- **[Open rideau-pw-iothub](https://portal.azure.com/#@/resource/subscriptions/438b7dea-267c-4f39-9b53-d5965181eb79/resourceGroups/rideau-canal-rg/providers/Microsoft.Devices/IotHubs/rideau-pw-iothub/overview)**
+  - click **Device management → Devices**
   - check: `dows-lake`, `fifth-avenue`, `nac` are Enabled
 
   ![IoT Hub with three registered devices](screenshots/01-iot-hub-devices.png)
-- **rideau-pw-iothub → Monitoring → Metrics**
+- **rideau-pw-iothub tab**
+  - click **Monitoring → Metrics**
   - choose metric **Telemetry messages sent**, time range **Last hour**
   - check: about 18 messages a minute (3 devices × 6)
 
   ![IoT Hub metrics: telemetry messages sent](screenshots/02-iot-hub-metrics.png)
-- **rideau-pw-asa → Job topology → Query**
+- **[Open rideau-pw-asa](https://portal.azure.com/#@/resource/subscriptions/438b7dea-267c-4f39-9b53-d5965181eb79/resourceGroups/rideau-canal-rg/providers/Microsoft.StreamAnalytics/streamingjobs/rideau-pw-asa/overview)**
+  - click **Job topology → Query**
   - check: input `iothub-input`, outputs `blob-output` and `cosmos-output`; Input preview shows live readings
 
   ![Stream Analytics query and input preview](screenshots/03-stream-analytics-query.png)
-- **rideau-pw-asa → Overview**
+- **rideau-pw-asa tab**
+  - click **Overview**
   - check: **Running**; Events count shows input and output events
 
   ![Stream Analytics job running](screenshots/04-stream-analytics-running.png)
-- **rideau-pw-cosmos-wus → Data Explorer → RideauCanalDB → SensorAggregations → Items**
+- **[Open Cosmos DB Data Explorer](https://portal.azure.com/#@/resource/subscriptions/438b7dea-267c-4f39-9b53-d5965181eb79/resourceGroups/rideau-canal-rg/providers/Microsoft.DocumentDB/databaseAccounts/rideau-pw-cosmos-wus/DataExplorerBlade)**
+  - click **RideauCanalDB → SensorAggregations → Items**
   - click a document
   - check: `readingCount` 29 or 30, `safetyStatus`
 
   ![Cosmos DB documents](screenshots/05-cosmos-db-data.png)
-- **rideaupwarchive → Data storage → Containers → historical-data**
+- **[Open rideaupwarchive](https://portal.azure.com/#@/resource/subscriptions/438b7dea-267c-4f39-9b53-d5965181eb79/resourceGroups/rideau-canal-rg/providers/Microsoft.Storage/storageAccounts/rideaupwarchive/overview)**
+  - click **Data storage → Containers → historical-data**
   - click **aggregations → 2026 → 12 → 08 → 17**
   - check: one JSON file per hour
 
