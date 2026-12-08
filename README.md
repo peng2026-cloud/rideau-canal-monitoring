@@ -203,13 +203,14 @@ SELECT * INTO [blob-output] FROM WithStatus
   ![Stream Analytics job running](screenshots/04-stream-analytics-running.png)
 - **[Open Cosmos DB Data Explorer](https://portal.azure.com/#@/resource/subscriptions/438b7dea-267c-4f39-9b53-d5965181eb79/resourceGroups/rideau-canal-rg/providers/Microsoft.DocumentDB/databaseAccounts/rideau-pw-cosmos-wus/DataExplorerBlade)**
   - click **RideauCanalDB → SensorAggregations → Items**
-  - click a document
-  - check: `readingCount` 29 or 30, `safetyStatus`
+  - type `ORDER BY c.windowEnd DESC` after **SELECT \* FROM c**, then click **Apply Filter**
+  - click the first document
+  - check: `windowEnd` is the latest 5-minute mark (UTC); `readingCount` 29 or 30; `safetyStatus`
 
   ![Cosmos DB documents](screenshots/05-cosmos-db-data.png)
 - **[Open rideaupwarchive](https://portal.azure.com/#@/resource/subscriptions/438b7dea-267c-4f39-9b53-d5965181eb79/resourceGroups/rideau-canal-rg/providers/Microsoft.Storage/storageAccounts/rideaupwarchive/overview)**
   - click **Data storage → Containers → historical-data**
-  - click **aggregations → 2026 → 12 → 08 → 17**
+  - click **aggregations**, then the latest year, month, day and hour folders (UTC)
   - check: one JSON file per hour
 
   ![Blob Storage archive](screenshots/06-blob-storage-files.png)
@@ -230,7 +231,9 @@ SELECT * INTO [blob-output] FROM WithStatus
 
   ![Dashboard running locally](screenshots/07-dashboard-local.png)
 - **[Open the dashboard on Azure App Service](https://rideau-pw-dashboard.azurewebsites.net)**
-  - check: Dow's Lake **Safe**, Fifth Avenue **Caution**, NAC **Unsafe**; overall status **Unsafe**
+  - check: each location card has a **Safe**, **Caution** or **Unsafe** badge; **Overall system status** is the worst of the three
+  - check: **Window ending** shows Ottawa time; the data is stored in UTC
+  - check: the two **last hour** charts, average ice thickness and average surface temperature
   - wait for **Next refresh in** to reach 0
   - check: the page refreshes; a new point appears on the charts every 5 minutes
 
