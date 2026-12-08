@@ -48,12 +48,16 @@
 
 ### Data flow
 
-1. **Sensors → IoT Hub:** each device (`dows-lake`, `fifth-avenue`, `nac`) sends one JSON reading every 10 seconds.
-2. **IoT Hub → Stream Analytics:** the job reads the messages through consumer group `asa` (input `iothub-input`).
-3. **Stream Analytics → Cosmos DB:** every 5 minutes, one aggregation per location (output `cosmos-output`).
-4. **Stream Analytics → Blob Storage:** the same rows, appended as JSON lines (output `blob-output`).
-5. **Cosmos DB → App Service:** the Express server queries the latest and last-hour aggregations.
-6. **App Service → NCC staff:** the page in the browser calls the API every 30 seconds and redraws.
+Two chains, following the step numbers in the diagram. Each action is written as a verb and its object; the label from the diagram follows in brackets.
+
+- **Sensor readings**
+  - (1) sensors `dows-lake`, `fifth-avenue`, `nac` → send one JSON reading every 10 seconds (MQTT telemetry) → IoT Hub
+  - (2) IoT Hub → deliver the readings (consumer group `asa`) → Stream Analytics
+  - (3) Stream Analytics → write one 5-minute result per location (`cosmos-output`) → Cosmos DB
+  - (4) Stream Analytics → archive the same results as JSON lines (`blob-output`) → Blob Storage
+- **NCC staff**
+  - (5) Cosmos DB → return the latest and last-hour results (SQL query with `@azure/cosmos`) → App Service
+  - (6) App Service → show the dashboard page, refreshed every 30 seconds (web page, every 30 s) → NCC staff
 
 ### Azure services used
 
