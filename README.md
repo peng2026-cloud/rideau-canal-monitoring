@@ -175,14 +175,14 @@ SELECT * INTO [blob-output] FROM WithStatus
   - check: about 18 messages a minute (3 devices × 6)
 
   ![IoT Hub metrics: telemetry messages sent](screenshots/02-iot-hub-metrics.png)
-- **rideau-pw-asa → Overview**
-  - check: **Running**; Events count shows input and output events
-
-  ![Stream Analytics job running](screenshots/04-stream-analytics-running.png)
 - **rideau-pw-asa → Job topology → Query**
   - check: input `iothub-input`, outputs `blob-output` and `cosmos-output`; Input preview shows live readings
 
   ![Stream Analytics query and input preview](screenshots/03-stream-analytics-query.png)
+- **rideau-pw-asa → Overview**
+  - check: **Running**; Events count shows input and output events
+
+  ![Stream Analytics job running](screenshots/04-stream-analytics-running.png)
 - **rideau-pw-cosmos-wus → Data Explorer → RideauCanalDB → SensorAggregations → Items**
   - click a document
   - check: `readingCount` 29 or 30, `safetyStatus`
@@ -213,17 +213,17 @@ SELECT * INTO [blob-output] FROM WithStatus
 ### 7.2 Code walkthrough
 
 - **[sensor_simulator.py](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py)**
-  - `SensorState.next_reading()`, line 47: random walk towards the baseline
-  - `build_message()`, line 57: JSON body, `content_type` `application/json`
-  - `run_sensor()`, line 74: one device connection per thread, send every 10 seconds
+  - `SensorState.next_reading()`, [line 47](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L47): random walk towards the baseline
+  - `build_message()`, [line 57](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L57): JSON body, `content_type` `application/json`
+  - `run_sensor()`, [line 74](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L74): one device connection per thread, send every 10 seconds
 - **[query.sql](stream-analytics/query.sql)**
-  - lines 19 to 20: `TIMESTAMP BY`, `TumblingWindow(minute, 5)`
-  - line 33: `CASE` safety status
-  - lines 42 and 45: the two outputs
+  - [lines 19 to 20](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L19-L20): `TIMESTAMP BY`, `TumblingWindow(minute, 5)`
+  - [line 33](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L33): `CASE` safety status
+  - lines [42](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L42) and [45](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L45): the two outputs
 - **[server.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js)**
-  - `latestFor()`, line 33: single-partition query per location
-  - `/api/latest`, `/api/history`, `/api/status`: lines 77, 91, 108
-  - `overallStatus()`, line 64: worst location wins
+  - `latestFor()`, [line 33](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L33): single-partition query per location
+  - `/api/latest`, `/api/history`, `/api/status`: lines [77](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L77), [91](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L91), [108](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L108)
+  - `overallStatus()`, [line 64](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L64): worst location wins
 
 ## 8. Setup Instructions
 
