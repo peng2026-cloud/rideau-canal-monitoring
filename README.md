@@ -161,6 +161,12 @@ SELECT * INTO [blob-output] FROM WithStatus
 ### 7.1 Live demo
 
 - **Terminal** (`rideau-canal-sensor-simulation`)
+  - activate the virtual environment:
+
+    ```powershell
+    .venv\Scripts\activate
+    ```
+
   - run:
 
     ```powershell
