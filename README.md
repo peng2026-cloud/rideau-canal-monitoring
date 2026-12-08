@@ -7,14 +7,21 @@
 
 ## 2. Student Information
 
+### 2.1 Name and student ID
+
 | Item | Value |
 |---|---|
 | Name | Peng Wang |
 | Student ID | 041107730 |
 | Course | CST8916 Remote Data and Real-time Applications, Fall 2026 |
-| Documentation repository (this one) | <https://github.com/peng2026-cloud/rideau-canal-monitoring> |
-| Sensor simulation repository | <https://github.com/peng2026-cloud/rideau-canal-sensor-simulation> |
-| Web dashboard repository | <https://github.com/peng2026-cloud/rideau-canal-dashboard> |
+
+### 2.2 Links to all three repositories
+
+| Repository | URL |
+|---|---|
+| Documentation (this one) | <https://github.com/peng2026-cloud/rideau-canal-monitoring> |
+| Sensor simulation | <https://github.com/peng2026-cloud/rideau-canal-sensor-simulation> |
+| Web dashboard | <https://github.com/peng2026-cloud/rideau-canal-dashboard> |
 
 ## 3. Scenario Overview
 
