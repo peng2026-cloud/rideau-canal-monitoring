@@ -7,13 +7,14 @@
 
 ## 2. Student Information
 
-- **Name:** Peng Wang
-- **Student ID:** 041107730
-- **Course:** CST8916 Remote Data and Real-time Applications, Fall 2026
-- **Repositories:**
-  - Documentation (this repository): <https://github.com/peng2026-cloud/rideau-canal-monitoring>
-  - Sensor simulation: <https://github.com/peng2026-cloud/rideau-canal-sensor-simulation>
-  - Web dashboard: <https://github.com/peng2026-cloud/rideau-canal-dashboard>
+| Item | Value |
+|---|---|
+| Name | Peng Wang |
+| Student ID | 041107730 |
+| Course | CST8916 Remote Data and Real-time Applications, Fall 2026 |
+| Documentation repository (this one) | <https://github.com/peng2026-cloud/rideau-canal-monitoring> |
+| Sensor simulation repository | <https://github.com/peng2026-cloud/rideau-canal-sensor-simulation> |
+| Web dashboard repository | <https://github.com/peng2026-cloud/rideau-canal-dashboard> |
 
 ## 3. Scenario Overview
 
@@ -138,9 +139,11 @@ SELECT * INTO [blob-output] FROM WithStatus
 
 ## 6. Repository Links
 
-- Sensor simulation repository: <https://github.com/peng2026-cloud/rideau-canal-sensor-simulation>
-- Web dashboard repository: <https://github.com/peng2026-cloud/rideau-canal-dashboard>
-- Live dashboard: <https://rideau-pw-dashboard.azurewebsites.net>
+| Link | URL |
+|---|---|
+| Sensor simulation repository | <https://github.com/peng2026-cloud/rideau-canal-sensor-simulation> |
+| Web dashboard repository | <https://github.com/peng2026-cloud/rideau-canal-dashboard> |
+| Live dashboard | <https://rideau-pw-dashboard.azurewebsites.net> |
 
 ## 7. Video Demonstration
 
