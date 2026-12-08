@@ -1,80 +1,81 @@
 # Rideau Canal Skateway: Real-time Monitoring System
 
-A real-time data streaming and visualization system for the National Capital Commission (NCC). Three simulated IoT sensors on the Rideau Canal Skateway send ice and weather readings to Azure IoT Hub; Azure Stream Analytics turns them into 5-minute aggregations with a safety status, stores them in Azure Cosmos DB for the dashboard and archives them in Azure Blob Storage; a web dashboard on Azure App Service shows the live condition of each location.
+## 1. Project Title and Description
 
-## 1. Student Information
+- **Title:** Real-time Monitoring System for Rideau Canal Skateway
+- **Description:** three simulated IoT sensors send ice and weather readings to Azure IoT Hub every 10 seconds; Azure Stream Analytics aggregates them in 5-minute windows and adds a safety status; Azure Cosmos DB serves the latest data to a web dashboard on Azure App Service; Azure Blob Storage archives every aggregation.
 
-| | |
-|---|---|
-| Name | Peng Wang |
-| Student ID | 041107730 |
-| Course | CST8916 Remote Data and Real-time Applications, Fall 2026 |
+## 2. Student Information
 
-| Repository | Link |
-|---|---|
-| Documentation (this repository) | <https://github.com/peng2026-cloud/rideau-canal-monitoring> |
-| Sensor simulation | <https://github.com/peng2026-cloud/rideau-canal-sensor-simulation> |
-| Web dashboard | <https://github.com/peng2026-cloud/rideau-canal-dashboard> |
+- **Name:** Peng Wang
+- **Student ID:** 041107730
+- **Course:** CST8916 Remote Data and Real-time Applications, Fall 2026
+- **Repositories:**
+  - Documentation (this repository): <https://github.com/peng2026-cloud/rideau-canal-monitoring>
+  - Sensor simulation: <https://github.com/peng2026-cloud/rideau-canal-sensor-simulation>
+  - Web dashboard: <https://github.com/peng2026-cloud/rideau-canal-dashboard>
 
-All links, including the video, are also in [LINKS.md](LINKS.md).
+## 3. Scenario Overview
 
-## 2. Scenario Overview
+### Problem statement
 
-**Problem.** The Rideau Canal Skateway is only safe when the ice is thick enough and the surface stays frozen. Conditions differ along the canal and change during the day, so the NCC needs current, per-location readings instead of occasional manual checks.
+- The National Capital Commission (NCC) must keep skaters safe on the Rideau Canal Skateway.
+- Ice thickness and surface temperature differ between Dow's Lake, Fifth Avenue and NAC, and change during the day.
+- Manual checks are occasional; the NCC needs current readings per location.
 
-**Objectives.**
+### System objectives
 
-1. Collect ice thickness, surface temperature, snow accumulation and external temperature from Dow's Lake, Fifth Avenue and NAC every 10 seconds.
+1. Collect ice thickness, surface temperature, snow accumulation and external temperature at three locations every 10 seconds.
 2. Aggregate the readings in 5-minute windows and classify each location as Safe, Caution or Unsafe.
-3. Keep the latest aggregations in a fast database for the dashboard and archive every aggregation for later analysis.
-4. Show the live condition of each location, an overall status and the last hour's trend on a public web dashboard.
+3. Keep the aggregations in Cosmos DB for the dashboard and archive them in Blob Storage.
+4. Show each location's status, an overall status and the last hour's trend on a live dashboard.
 
-## 3. System Architecture
+## 4. System Architecture
+
+### Architecture diagram
 
 ![Architecture diagram](architecture/architecture-diagram.png)
 
 ### Data flow
 
-| Step | From → To | What happens |
-|---|---|---|
-| 1 | Sensor simulator → IoT Hub | Each sensor (device `dows-lake`, `fifth-avenue`, `nac`) sends one JSON reading every 10 seconds over MQTT with its own device connection string. |
-| 2 | IoT Hub → Stream Analytics | The job reads the built-in endpoint through its own consumer group `asa` (input `iothub-input`), using the event's `timestamp` as event time. |
-| 3 | Stream Analytics → Cosmos DB | Every 5 minutes the job writes one aggregation per location to `RideauCanalDB` / `SensorAggregations` (output `cosmos-output`). |
-| 4 | Stream Analytics → Blob Storage | The same rows are appended as line-separated JSON to `historical-data/aggregations/{date}/{time}` (output `blob-output`). |
-| 5 | Cosmos DB → App Service | The Express server queries the newest and last-hour aggregations per location with `@azure/cosmos`. |
-| 6 | App Service → browser | The page calls the JSON API every 30 seconds and redraws the cards, status bar and charts. |
+1. **Sensors → IoT Hub:** each device (`dows-lake`, `fifth-avenue`, `nac`) sends one JSON reading every 10 seconds.
+2. **IoT Hub → Stream Analytics:** the job reads the messages through consumer group `asa` (input `iothub-input`).
+3. **Stream Analytics → Cosmos DB:** every 5 minutes, one aggregation per location (output `cosmos-output`).
+4. **Stream Analytics → Blob Storage:** the same rows, appended as JSON lines (output `blob-output`).
+5. **Cosmos DB → App Service:** the Express server queries the latest and last-hour aggregations.
+6. **App Service → browser:** the page calls the API every 30 seconds and redraws.
 
 ### Azure services used
 
-| Service | Resource | Configuration | Why |
-|---|---|---|---|
-| Azure IoT Hub | `rideau-pw-iothub` | Free F1, 2 partitions, 3 devices with symmetric keys, consumer group `asa` | Per-device identity and secure device-to-cloud ingestion; F1 covers 8,000 messages a day. |
-| Azure Stream Analytics | `rideau-pw-asa` | Standard V2, 1/3 streaming unit, 1 input, 2 outputs | SQL-like windowed aggregation without managing servers. |
-| Azure Cosmos DB for NoSQL | `rideau-pw-cosmos-wus` | Free tier, database throughput 400 RU/s, partition key `/location` | Low-latency point and per-location queries for the dashboard; one partition per location matches the dashboard's queries. |
-| Azure Blob Storage | `rideaupwarchive` | StorageV2, LRS, private container `historical-data` | Cheap long-term archive of every aggregation. |
-| Azure App Service | `rideau-pw-dashboard` | Linux, Free F1, Node 22 LTS | Hosts the dashboard without a VM; app settings hold the Cosmos DB key. |
+| Service | Resource | Used for |
+|---|---|---|
+| Azure IoT Hub (F1) | `rideau-pw-iothub` | Device identities and message ingestion |
+| Azure Stream Analytics | `rideau-pw-asa` | 5-minute tumbling-window aggregation and safety status |
+| Azure Cosmos DB for NoSQL (free tier) | `rideau-pw-cosmos-wus` | Latest aggregations for the dashboard |
+| Azure Blob Storage | `rideaupwarchive` | Historical archive |
+| Azure App Service (F1, Linux, Node 22) | `rideau-pw-dashboard` | Dashboard hosting |
 
-All resources are in resource group `rideau-canal-rg` in Canada Central, except the Cosmos DB account, which is in West US (see [Challenges](#9-challenges-and-solutions)).
+All resources are in resource group `rideau-canal-rg`, Canada Central; the Cosmos DB account is in West US (see [section 10](#10-challenges-and-solutions)).
 
-## 4. Implementation Overview
+## 5. Implementation Overview
 
-### 4.1 IoT sensor simulation
+### IoT Sensor Simulation
 
-Repository: [rideau-canal-sensor-simulation](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation). One Python process starts a thread per sensor. Each reading is a random walk pulled back towards the location's baseline, so values drift like real data; the baselines make Dow's Lake usually Safe, Fifth Avenue usually Caution and NAC move between Caution and Unsafe. Message example:
+- Repository: [rideau-canal-sensor-simulation](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation)
+- One Python process, one thread per sensor, Azure IoT Device SDK.
+- Each value is a random walk pulled back to the location's baseline: Dow's Lake is set to be Safe, Fifth Avenue Caution, NAC Unsafe.
 
-```json
-{"deviceId": "nac", "location": "NAC", "timestamp": "2026-12-08T17:24:02Z", "iceThickness": 24.5, "surfaceTemperature": 0.23, "snowAccumulation": 1.76, "externalTemperature": -2.92}
-```
+### Azure IoT Hub configuration
 
-### 4.2 Azure IoT Hub configuration
+- Tier F1, 2 partitions.
+- Devices `dows-lake`, `fifth-avenue`, `nac`, symmetric-key authentication.
+- Consumer group `asa`, used only by the Stream Analytics job.
 
-- Tier F1, region Canada Central; devices `dows-lake`, `fifth-avenue`, `nac` with symmetric-key (SAS) authentication.
-- Consumer group `asa` reserved for the Stream Analytics job, so other readers (for example the portal's message view) do not compete with it.
-- Local (SAS) authentication turned on, because new hubs are created with it disabled.
+### Stream Analytics job
 
-### 4.3 Stream Analytics job
-
-Input `iothub-input` (IoT Hub, shared access policy `service`, consumer group `asa`, JSON, UTF-8), outputs `cosmos-output` and `blob-output`. The query ([stream-analytics/query.sql](stream-analytics/query.sql)):
+- Input `iothub-input` (IoT Hub, policy `service`, consumer group `asa`, JSON).
+- Outputs `cosmos-output` (document ID column `id`) and `blob-output`.
+- Query: [stream-analytics/query.sql](stream-analytics/query.sql)
 
 ```sql
 WITH Aggregated AS (
@@ -111,134 +112,184 @@ SELECT * INTO [cosmos-output] FROM WithStatus
 SELECT * INTO [blob-output] FROM WithStatus
 ```
 
-- `TumblingWindow(minute, 5)` gives fixed, non-overlapping 5-minute windows per location; `System.Timestamp()` is the window end.
-- The safety status is decided on the window averages, checked from the strictest rule down.
-- `id` = `{location}-{windowEnd}`, so a restarted job overwrites (upserts) the same document instead of creating duplicates.
+### Cosmos DB setup
 
-### 4.4 Cosmos DB setup
+- Database `RideauCanalDB`, 400 RU/s, free tier.
+- Container `SensorAggregations`, partition key `/location`.
+- Document ID `{location}-{windowEnd}`.
 
-Database `RideauCanalDB` (400 RU/s shared, free tier), container `SensorAggregations`, partition key `/location`; the Stream Analytics output uses `id` as the document ID column. Every dashboard query filters on one location, so it stays inside one partition.
+### Blob Storage configuration
 
-### 4.5 Blob Storage configuration
+- Private container `historical-data`.
+- Path pattern `aggregations/{date}/{time}` (`yyyy/MM/dd`, `HH`): one file per hour.
+- Line-separated JSON: one aggregation per line.
 
-Container `historical-data` (private), path pattern `aggregations/{date}/{time}` with date format `yyyy/MM/dd` and time format `HH`, JSON serialization in line-separated format: one file per hour, one aggregation per line.
+### Web Dashboard
 
-### 4.6 Web dashboard
+- Repository: [rideau-canal-dashboard](https://github.com/peng2026-cloud/rideau-canal-dashboard)
+- Node.js + Express, `@azure/cosmos`, Chart.js.
+- Three location cards with status badges, overall status, two last-hour charts, refresh every 30 seconds.
 
-Repository: [rideau-canal-dashboard](https://github.com/peng2026-cloud/rideau-canal-dashboard). Express serves the static page and four endpoints (`/api/health`, `/api/latest`, `/api/history`, `/api/status`); the page shows three location cards with status badges, the overall status (worst location), two Chart.js trend charts for the last hour and refreshes every 30 seconds.
+### Azure App Service deployment
 
-### 4.7 Azure App Service deployment
+- Linux F1 plan, runtime Node 22 LTS.
+- App settings `COSMOS_ENDPOINT`, `COSMOS_KEY` (read-only key), `SCM_DO_BUILD_DURING_DEPLOYMENT=true`.
+- Zip deployment with `az webapp deploy`: [deployment steps](https://github.com/peng2026-cloud/rideau-canal-dashboard#6-deployment-to-azure-app-service).
 
-Linux F1 plan, runtime Node 22 LTS, app settings `COSMOS_ENDPOINT`, `COSMOS_KEY` (the read-only key) and `SCM_DO_BUILD_DURING_DEPLOYMENT=true`, zip deployment with `az webapp deploy`. Steps: [dashboard README, section 6](https://github.com/peng2026-cloud/rideau-canal-dashboard#6-deployment-to-azure-app-service).
+## 6. Repository Links
 
-## 5. Repository Links
+- Sensor simulation repository: <https://github.com/peng2026-cloud/rideau-canal-sensor-simulation>
+- Web dashboard repository: <https://github.com/peng2026-cloud/rideau-canal-dashboard>
+- Live dashboard: <https://rideau-pw-dashboard.azurewebsites.net>
 
-| | Link |
-|---|---|
-| Sensor simulation repository | <https://github.com/peng2026-cloud/rideau-canal-sensor-simulation> |
-| Web dashboard repository | <https://github.com/peng2026-cloud/rideau-canal-dashboard> |
-| Live dashboard | <https://rideau-pw-dashboard.azurewebsites.net> |
+## 7. Video Demonstration
 
-The Azure resources are deleted after submission to stop charges, so the live link may no longer respond; the screenshots and the video show the dashboard running.
+- YouTube: VIDEO_LINK_HERE
 
-## 6. Video Demonstration
+### 7.1 Live demo
 
-🎥 [Watch Demo Video](VIDEO_LINK_HERE)
+- **Terminal** (`rideau-canal-sensor-simulation`)
+  - run:
 
-## 7. Setup Instructions
+    ```powershell
+    python sensor_simulator.py --duration 15
+    ```
+
+  - check: three `connected` lines, then one `sent` line per sensor every 10 seconds
+- **Azure portal → rideau-pw-iothub → Device management → Devices**
+  - check: `dows-lake`, `fifth-avenue`, `nac` are Enabled
+
+  ![IoT Hub with three registered devices](screenshots/01-iot-hub-devices.png)
+- **rideau-pw-iothub → Monitoring → Metrics**
+  - choose metric **Telemetry messages sent**, time range **Last hour**
+  - check: about 18 messages a minute (3 devices × 6)
+
+  ![IoT Hub metrics: telemetry messages sent](screenshots/02-iot-hub-metrics.png)
+- **rideau-pw-asa → Overview**
+  - check: **Running**; Events count shows input and output events
+
+  ![Stream Analytics job running](screenshots/04-stream-analytics-running.png)
+- **rideau-pw-asa → Job topology → Query**
+  - check: input `iothub-input`, outputs `blob-output` and `cosmos-output`; Input preview shows live readings
+
+  ![Stream Analytics query and input preview](screenshots/03-stream-analytics-query.png)
+- **rideau-pw-cosmos-wus → Data Explorer → RideauCanalDB → SensorAggregations → Items**
+  - click a document
+  - check: `readingCount` 29 or 30, `safetyStatus`
+
+  ![Cosmos DB documents](screenshots/05-cosmos-db-data.png)
+- **rideaupwarchive → Data storage → Containers → historical-data**
+  - click **aggregations → 2026 → 12 → 08 → 17**
+  - check: one JSON file per hour
+
+  ![Blob Storage archive](screenshots/06-blob-storage-files.png)
+- **Dashboard running locally** (`rideau-canal-dashboard`)
+  - run:
+
+    ```powershell
+    npm start
+    ```
+
+  - open <http://localhost:3100> (`PORT=3100` in `.env`, because port 3000 is taken on my PC)
+
+  ![Dashboard running locally](screenshots/07-dashboard-local.png)
+- **[Open the dashboard on Azure App Service](https://rideau-pw-dashboard.azurewebsites.net)**
+  - check: Dow's Lake **Safe**, Fifth Avenue **Caution**, NAC **Unsafe**; overall status **Unsafe**
+  - wait for **Next refresh in** to reach 0
+  - check: the page refreshes; a new point appears on the charts every 5 minutes
+
+  ![Dashboard on Azure App Service](screenshots/08-dashboard-azure.png)
+
+### 7.2 Code walkthrough
+
+- **[sensor_simulator.py](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py)**
+  - `SensorState.next_reading()`, line 47: random walk towards the baseline
+  - `build_message()`, line 57: JSON body, `content_type` `application/json`
+  - `run_sensor()`, line 74: one device connection per thread, send every 10 seconds
+- **[query.sql](stream-analytics/query.sql)**
+  - lines 19 to 20: `TIMESTAMP BY`, `TumblingWindow(minute, 5)`
+  - line 33: `CASE` safety status
+  - lines 42 and 45: the two outputs
+- **[server.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js)**
+  - `latestFor()`, line 33: single-partition query per location
+  - `/api/latest`, `/api/history`, `/api/status`: lines 77, 91, 108
+  - `overallStatus()`, line 64: worst location wins
+
+## 8. Setup Instructions
 
 ### Prerequisites
 
-- Azure subscription with the resource providers Microsoft.Devices, Microsoft.StreamAnalytics, Microsoft.DocumentDB, Microsoft.Storage and Microsoft.Web registered
+- Azure subscription; resource providers Microsoft.Devices, Microsoft.StreamAnalytics, Microsoft.DocumentDB, Microsoft.Storage, Microsoft.Web registered
 - Azure CLI with the `azure-iot` extension, Python 3.10+, Node.js 20+
 
-### High-level steps
+### High-level setup steps
 
-1. Create resource group `rideau-canal-rg` (Canada Central).
-2. Create IoT Hub (F1), turn on local authentication, register devices `dows-lake`, `fifth-avenue`, `nac`, add consumer group `asa`.
-3. Create a storage account and the private container `historical-data`.
-4. Create a Cosmos DB for NoSQL account (free tier), database `RideauCanalDB`, container `SensorAggregations` with partition key `/location`.
-5. Create the Stream Analytics job: input `iothub-input`, outputs `cosmos-output` (document ID `id`) and `blob-output` (path `aggregations/{date}/{time}`, line-separated JSON), paste [query.sql](stream-analytics/query.sql), start the job.
+1. Create resource group `rideau-canal-rg`.
+2. Create the IoT Hub (F1), turn on local authentication, add the three devices and consumer group `asa`.
+3. Create the storage account and private container `historical-data`.
+4. Create the Cosmos DB account (free tier), database `RideauCanalDB`, container `SensorAggregations` (`/location`).
+5. Create the Stream Analytics job: input, two outputs, [query.sql](stream-analytics/query.sql); start it.
 6. Run the simulator: [sensor setup](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation#3-installation).
-7. Run the dashboard locally, then deploy it to App Service: [dashboard setup](https://github.com/peng2026-cloud/rideau-canal-dashboard#3-installation).
+7. Run and deploy the dashboard: [dashboard setup](https://github.com/peng2026-cloud/rideau-canal-dashboard#3-installation).
 
-## 8. Results and Analysis
+## 9. Results and Analysis
 
-### Screenshots
+### Sample outputs and screenshots
 
-| # | Evidence |
-|---|---|
-| 1 | IoT Hub with the three registered devices<br>![IoT Hub devices](screenshots/01-iot-hub-devices.png) |
-| 2 | IoT Hub metrics: telemetry messages received<br>![IoT Hub metrics](screenshots/02-iot-hub-metrics.png) |
-| 3 | Stream Analytics query editor with the query and live input preview<br>![Stream Analytics query](screenshots/03-stream-analytics-query.png) |
-| 4 | Stream Analytics job Running, with input and output events<br>![Stream Analytics running](screenshots/04-stream-analytics-running.png) |
-| 5 | Cosmos DB Data Explorer with aggregation documents<br>![Cosmos DB data](screenshots/05-cosmos-db-data.png) |
-| 6 | Blob Storage container with the archived files<br>![Blob storage files](screenshots/06-blob-storage-files.png) |
-| 7 | Dashboard running locally<br>![Dashboard local](screenshots/07-dashboard-local.png) |
-| 8 | Dashboard deployed on Azure App Service<br>![Dashboard on Azure](screenshots/08-dashboard-azure.png) |
+- Screenshots: [section 7.1](#71-live-demo) and [screenshots/](screenshots/).
+- One aggregation (Cosmos DB document and Blob line):
+
+```json
+{"id":"Fifth Avenue-2026-12-08T17:45:00.0000000Z","location":"Fifth Avenue","windowEnd":"2026-12-08T17:45:00.0000000Z","avgIceThickness":25.78,"minIceThickness":24.11,"maxIceThickness":27.49,"avgSurfaceTemperature":-0.68,"minSurfaceTemperature":-1.86,"maxSurfaceTemperature":0.26,"maxSnowAccumulation":7.16,"avgExternalTemperature":-6.96,"readingCount":29,"safetyStatus":"Caution"}
+```
 
 ### Data analysis
 
-Test run: the simulator ran for 40 minutes on 2026-12-08 (12:28 to 13:08 Eastern, 17:28 to 18:08 UTC) and the Stream Analytics job processed it live.
+Test run: 40 minutes on 2026-12-08, 12:28 to 13:08 Eastern.
 
-| Location | Windows (full) | Mean of window averages: ice (cm) | Ice min to max (cm) | Mean surface temp. (°C) | Surface min to max (°C) | Max snow (cm) | Mean external temp. (°C) | Status in every window |
+| Location | Windows (full) | Mean ice (cm) | Ice range (cm) | Mean surface (°C) | Surface range (°C) | Max snow (cm) | Mean external (°C) | Status |
 |---|---|---|---|---|---|---|---|---|
-| Dow's Lake | 9 (7) | 33.96 | 30.05 to 37.85 | -6.10 | -8.48 to -3.62 | 6.64 | -12.12 | Safe (9 of 9) |
-| Fifth Avenue | 9 (7) | 27.81 | 23.35 to 31.57 | -0.95 | -3.60 to 1.46 | 7.40 | -7.17 | Caution (9 of 9) |
-| NAC | 9 (7) | 24.97 | 21.58 to 28.48 | 0.24 | -2.82 to 3.06 | 4.61 | -2.94 | Unsafe (9 of 9) |
+| Dow's Lake | 9 (7) | 33.96 | 30.05 to 37.85 | -6.10 | -8.48 to -3.62 | 6.64 | -12.12 | Safe in 9 of 9 |
+| Fifth Avenue | 9 (7) | 27.81 | 23.35 to 31.57 | -0.95 | -3.60 to 1.46 | 7.40 | -7.17 | Caution in 9 of 9 |
+| NAC | 9 (7) | 24.97 | 21.58 to 28.48 | 0.24 | -2.82 to 3.06 | 4.61 | -2.94 | Unsafe in 9 of 9 |
 
-**Pipeline completeness.**
+- **Fifth Avenue:** average ice 27.81 cm passes the 25 cm Caution threshold; the surface (-0.95 °C, above -2 °C) keeps it from Safe.
+- **NAC:** average ice 24.97 cm is under 25 cm and the surface is above 0 °C, so it is Unsafe in every window.
+- **Smoothing:** single readings at Fifth Avenue reached Safe values (31.57 cm, -3.60 °C), but no 5-minute average did, so the badge never flickered.
+- **Pattern from the simulator:** colder air goes with thicker ice (Dow's Lake -12.12 °C and 33.96 cm, NAC -2.94 °C and 24.97 cm); this comes from the baselines I set, not from real sensors.
 
-- 27 aggregations (9 windows × 3 locations) reached Cosmos DB, built from 712 readings.
-- The Blob archive holds the same 27 rows: 18 lines in `aggregations/2026/12/08/17/` and 9 in `.../18/`.
-- Full windows hold 29 or 30 readings (one every 10 seconds; 29 when a send drifted across a window boundary).
-- The first window (5 readings) is partial because the job started mid-window, and the last (24 or 25) is partial because the simulator stopped at 18:08.
+### System performance observations
 
-**Latency.**
+- **Completeness:** 27 aggregations (9 windows × 3 locations) from 712 readings in Cosmos DB; the same 27 lines in Blob Storage (18 in hour 17, 9 in hour 18).
+- **Window size:** full windows hold 29 or 30 readings; the first (5) and last (24 or 25) are partial because the job started and the simulator stopped mid-window.
+- **Latency:** a document reached Cosmos DB 7.3 seconds after its window closed on average (1 to 27 seconds).
+- **Load:** IoT Hub received 18 messages a minute; Stream Analytics at 1/3 streaming unit used about 1% CPU and 24% memory.
 
-- A window's document appeared in Cosmos DB 7.3 seconds after the window closed on average (minimum 1 s, maximum 27 s for the first window, measured as Cosmos `_ts` minus `windowEnd`).
-- With the dashboard's 30-second refresh, a new reading is on screen at most about 5 minutes 40 seconds after it was taken; the 5-minute window dominates that delay.
+### Reflection
 
-**Data analysis.**
+- A 5-minute tumbling window removes sensor noise, at the cost of up to 5 minutes of delay before a change shows.
+- A real deployment would add an alert on single extreme readings, such as any reading above 0 °C at a Safe location.
 
-- **Status is stable per location.** Each location kept one status for the whole run, because the 5-minute average smooths the 10-second noise: single readings at Fifth Avenue reached 31.57 cm and -3.60 °C (Safe values), but no window average did.
-- **Surface temperature decides Fifth Avenue.** Its average ice (27.81 cm) passes the 25 cm Caution threshold, so the status is held at Caution by the surface (-0.95 °C, above the -2 °C Safe limit), not by the ice.
-- **NAC fails on both rules.** Its average ice (24.97 cm) is just under 25 cm and its average surface (0.24 °C) is above freezing, so it is Unsafe in every window; NAC is also the warmest location outside (-2.94 °C).
-- **Thicker ice goes with colder air.** Across the three locations, colder average external temperature goes with thicker ice and a colder surface (Dow's Lake -12.12 °C, 33.96 cm; NAC -2.94 °C, 24.97 cm). This pattern comes from the simulator's baselines, which were set to be physically plausible; with real sensors this is the relationship to check first.
-
-**System performance.**
-
-- IoT Hub received a steady 18 messages a minute (3 devices × 6), 630 in the metrics hour shown in screenshot 2, well inside the F1 limit for a 40-minute run.
-- Stream Analytics at 1/3 streaming unit used about 1% CPU and 24% memory, with a watermark delay under 1 second once running (screenshot 4).
-- The dashboard's queries are single-partition (one per location), so each costs a few request units against the 400 RU/s database.
-
-**Reflection.**
-
-- A 5-minute tumbling window is a good trade-off for a safety display: it removes sensor noise, so the badge does not flicker between states, at the cost of up to 5 minutes of delay.
-- For real operations, a shorter hopping window or an extra alert on single extreme readings (for example any reading above 0 °C at a Safe location) would catch sudden thaws sooner.
-
-## 9. Challenges and Solutions
+## 10. Challenges and Solutions
 
 | Challenge | Solution |
 |---|---|
-| Cosmos DB account creation in Canada Central failed with `ServiceUnavailable`: "high demand in Canada Central region". | Created the account in West US; only the dashboard's reads and the job's writes cross regions, which adds a few milliseconds and costs nothing at this volume. |
-| The new IoT Hub rejected the device keys: "IotHub has DisableLocalAuth flag set to true". | Turned local authentication on (`az iot hub update --set properties.disableLocalAuth=false`), because the simulator and the Stream Analytics input both use shared access keys. |
-| The first 5-minute window had only 5 readings per location, because the job started in the middle of the window. | Expected behaviour of tumbling windows; the analysis uses `readingCount` to tell partial windows from full ones (30 readings). |
-| The IoT Hub F1 tier allows 8,000 messages a day, but three sensors every 10 seconds send 25,920 a day. | The simulator takes `--duration`, so it runs only for the test and demo windows. |
-| Port 3000 was already used by another app on the development PC. | The server reads `PORT` from the environment, so the local run used `PORT=3100`; App Service sets its own `PORT`. |
+| Cosmos DB in Canada Central failed: `ServiceUnavailable`, "high demand in Canada Central region". | Created the Cosmos DB account in West US. |
+| The new IoT Hub rejected device keys: "IotHub has DisableLocalAuth flag set to true". | `az iot hub update --set properties.disableLocalAuth=false` |
+| IoT Hub F1 allows 8,000 messages a day; three sensors send 25,920 a day. | The simulator takes `--duration` and runs only for tests and the demo. |
+| Port 3000 was taken on my PC. | The server reads `PORT`; the local run used `PORT=3100`. |
 
-## 10. AI Tools Disclosure
+## 11. AI Tools Disclosure
 
-- **Tool:** Claude (Anthropic), used through Claude Code.
-- **Purpose:** drafting code (simulator, Stream Analytics query, Express server and front end), the architecture figure script, Azure CLI commands and README drafts; troubleshooting the errors listed above.
-- **Extent:** the AI-drafted code and text were reviewed, run and tested by me against my own Azure resources; the resource design choices, test runs, screenshots and the video are my own work. Every code file states this at the top.
+- **Tool:** Claude (Anthropic), through Claude Code
+- **Purpose:** code generation (simulator, query, server, front end), Azure CLI commands, the architecture figure script, documentation drafts, troubleshooting
+- **Extent:** AI drafted the code and text; I reviewed, ran and tested them on my own Azure resources, chose the design, took the screenshots and recorded the video. Each code file states this at the top.
 
-## 11. References
+## 12. References
 
-- Microsoft. (2025). *Azure IoT Hub documentation*. <https://learn.microsoft.com/en-us/azure/iot-hub/>
-- Microsoft. (2025). *Stream Analytics windowing functions: Tumbling window*. <https://learn.microsoft.com/en-us/stream-analytics-query/tumbling-window-azure-stream-analytics>
+- Libraries: `azure-iot-device`, `python-dotenv`, Express 4, `@azure/cosmos` 4, `dotenv`, Chart.js 4, `chartjs-adapter-date-fns`
+- Microsoft. (2025). *Tumbling window (Azure Stream Analytics)*. <https://learn.microsoft.com/en-us/stream-analytics-query/tumbling-window-azure-stream-analytics>
 - Microsoft. (2025). *Azure Cosmos DB output from Azure Stream Analytics*. <https://learn.microsoft.com/en-us/azure/stream-analytics/azure-cosmos-db-output>
-- Microsoft. (2025). *Blob storage and Azure Data Lake Gen2 output from Stream Analytics*. <https://learn.microsoft.com/en-us/azure/stream-analytics/blob-storage-azure-data-lake-gen2-output>
+- Microsoft. (2025). *Blob storage and Azure Data Lake Gen2 output from Azure Stream Analytics*. <https://learn.microsoft.com/en-us/azure/stream-analytics/blob-storage-azure-data-lake-gen2-output>
 - Microsoft. (2025). *Deploy files to App Service*. <https://learn.microsoft.com/en-us/azure/app-service/deploy-zip>
-- Libraries: `azure-iot-device` (Python), `python-dotenv`, Express 4, `@azure/cosmos` 4, `dotenv`, Chart.js 4, `chartjs-adapter-date-fns`.
-- Course material: CST8916 Week 12 IoT Data Streaming lab (IoT Hub → Stream Analytics → Blob Storage).
+- CST8916 Week 12 lab: IoT Hub → Stream Analytics → Blob Storage
