@@ -160,7 +160,13 @@ SELECT * INTO [blob-output] FROM WithStatus
 
 ### 7.1 Live demo
 
-- **Terminal** (`rideau-canal-sensor-simulation`)
+- **Terminal**
+  - go to the sensor repository folder:
+
+    ```powershell
+    cd rideau-canal-sensor-simulation
+    ```
+
   - activate the virtual environment:
 
     ```powershell
@@ -207,7 +213,13 @@ SELECT * INTO [blob-output] FROM WithStatus
   - check: one JSON file per hour
 
   ![Blob Storage archive](screenshots/06-blob-storage-files.png)
-- **Dashboard running locally** (`rideau-canal-dashboard`)
+- **Dashboard running locally** (new terminal)
+  - go to the dashboard repository folder:
+
+    ```powershell
+    cd rideau-canal-dashboard
+    ```
+
   - run:
 
     ```powershell
