@@ -2,7 +2,10 @@
 
 ## 1. Project Title and Description
 
-Three simulated IoT sensors send ice and weather readings to Azure IoT Hub every 10 seconds. Azure Stream Analytics aggregates them in 5-minute windows and adds a safety status. Azure Cosmos DB serves the latest data to a web dashboard on Azure App Service, and Azure Blob Storage archives every aggregation.
+| Item | Value |
+|---|---|
+| Title | Real-time Monitoring System for Rideau Canal Skateway |
+| Description | Three simulated IoT sensors send ice and weather readings to Azure IoT Hub every 10 seconds. Azure Stream Analytics aggregates them in 5-minute windows and adds a safety status. Azure Cosmos DB serves the latest data to a web dashboard on Azure App Service, and Azure Blob Storage archives every aggregation. |
 
 ## 2. Student Information
 
