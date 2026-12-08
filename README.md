@@ -239,6 +239,20 @@ SELECT * INTO [blob-output] FROM WithStatus
 
   ![Dashboard on Azure App Service](screenshots/08-dashboard-azure.png)
 
+### Pickup recordings (temporary)
+
+- **A. [Open Cosmos DB Data Explorer](https://portal.azure.com/#@/resource/subscriptions/438b7dea-267c-4f39-9b53-d5965181eb79/resourceGroups/rideau-canal-rg/providers/Microsoft.DocumentDB/databaseAccounts/rideau-pw-cosmos-wus/DataExplorerBlade)**
+  - click **RideauCanalDB → SensorAggregations → Items**
+  - type `ORDER BY c.windowEnd DESC` after **SELECT \* FROM c**, then click **Apply Filter**
+  - click the first document
+  - check: `windowEnd` is the latest 5-minute mark (UTC); `readingCount` 29 or 30; `safetyStatus`
+- **B. [Open the dashboard on Azure App Service](https://rideau-pw-dashboard.azurewebsites.net)**
+  - check: each location card has a **Safe**, **Caution** or **Unsafe** badge; **Overall system status** is the worst of the three
+  - check: **Window ending** shows Ottawa time; the data is stored in UTC
+  - check: the two **last hour** charts, average ice thickness and average surface temperature
+  - wait for **Next refresh in** to reach 0
+  - check: the page refreshes
+
 ### 7.2 Code walkthrough
 
 - **[sensor_simulator.py](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py)**
