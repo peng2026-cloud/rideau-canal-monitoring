@@ -32,10 +32,10 @@ Three simulated IoT sensors send ice and weather readings to Azure IoT Hub every
 
 ### System objectives
 
-1. Collect ice thickness, surface temperature, snow accumulation and external temperature at three locations every 10 seconds.
-2. Aggregate the readings in 5-minute windows and classify each location as Safe, Caution or Unsafe.
-3. Keep the aggregations in Cosmos DB for the dashboard and archive them in Blob Storage.
-4. Show each location's status, an overall status and the last hour's trend on a live dashboard.
+1. Know the ice condition at each location within 5 minutes.
+2. Judge Safe, Caution and Unsafe by the same rule at every location.
+3. Keep every 5-minute result for later analysis.
+4. Let staff see all three locations and the overall status on one page that updates itself.
 
 ## 4. System Architecture
 
