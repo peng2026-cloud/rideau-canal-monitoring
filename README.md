@@ -246,12 +246,16 @@ SELECT * INTO [blob-output] FROM WithStatus
   - type `ORDER BY c.windowEnd DESC` after **SELECT \* FROM c**, then click **Apply Filter**
   - click the first document
   - check: `windowEnd` is the latest 5-minute mark (UTC); `readingCount` 29 or 30; `safetyStatus`
+
+  ![Cosmos DB documents](screenshots/05-cosmos-db-data.png)
 - **B. [Open the dashboard on Azure App Service](https://rideau-pw-dashboard.azurewebsites.net)**
   - check: each location card has a **Safe**, **Caution** or **Unsafe** badge; **Overall system status** is the worst of the three
   - check: **Window ending** shows Ottawa time; the data is stored in UTC
   - check: the two **last hour** charts, average ice thickness and average surface temperature
   - wait for **Next refresh in** to reach 0
   - check: the page refreshes
+
+  ![Dashboard on Azure App Service](screenshots/08-dashboard-azure.png)
 
 ### 7.2 Code walkthrough
 
