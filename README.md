@@ -1,9 +1,8 @@
-# Rideau Canal Skateway: Real-time Monitoring System
+# CST8916 Final Project: Real-time Monitoring System for Rideau Canal Skateway
 
 ## 1. Project Title and Description
 
-- **Title:** Real-time Monitoring System for Rideau Canal Skateway
-- **Description:** three simulated IoT sensors send ice and weather readings to Azure IoT Hub every 10 seconds; Azure Stream Analytics aggregates them in 5-minute windows and adds a safety status; Azure Cosmos DB serves the latest data to a web dashboard on Azure App Service; Azure Blob Storage archives every aggregation.
+Three simulated IoT sensors send ice and weather readings to Azure IoT Hub every 10 seconds. Azure Stream Analytics aggregates them in 5-minute windows and adds a safety status. Azure Cosmos DB serves the latest data to a web dashboard on Azure App Service, and Azure Blob Storage archives every aggregation.
 
 ## 2. Student Information
 
@@ -51,7 +50,7 @@
 3. **Stream Analytics → Cosmos DB:** every 5 minutes, one aggregation per location (output `cosmos-output`).
 4. **Stream Analytics → Blob Storage:** the same rows, appended as JSON lines (output `blob-output`).
 5. **Cosmos DB → App Service:** the Express server queries the latest and last-hour aggregations.
-6. **App Service → browser:** the page calls the API every 30 seconds and redraws.
+6. **App Service → NCC staff:** the page in the browser calls the API every 30 seconds and redraws.
 
 ### Azure services used
 
