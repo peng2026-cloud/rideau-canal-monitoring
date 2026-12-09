@@ -259,15 +259,15 @@ SELECT * INTO [blob-output] FROM WithStatus
 
 ### 7.2 Code walkthrough
 
-- **[sensor_simulator.py](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py)**
+- **Sensor simulation script**: [sensor_simulator.py](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py) in repo [rideau-canal-sensor-simulation](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation); runs as **Simulated sensors** in the figure; data flow step (1)
   - `SensorState.next_reading()`, [line 47](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L47): random walk towards the baseline
   - `build_message()`, [line 57](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L57): JSON body, `content_type` `application/json`
   - `run_sensor()`, [line 74](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L74): one device connection per thread, send every 10 seconds
-- **[query.sql](stream-analytics/query.sql)**
+- **Stream Analytics query**: [query.sql](stream-analytics/query.sql) in this repo, [rideau-canal-monitoring](https://github.com/peng2026-cloud/rideau-canal-monitoring); runs in **Stream Analytics** in the figure; data flow steps (2) to (4)
   - [lines 19 to 20](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L19-L20): `TIMESTAMP BY`, `TumblingWindow(minute, 5)`
   - [line 33](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L33): `CASE` safety status
   - lines [42](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L42) and [45](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L45): the two outputs
-- **[server.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js)**
+- **Dashboard API endpoints**: [server.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js) in repo [rideau-canal-dashboard](https://github.com/peng2026-cloud/rideau-canal-dashboard); runs on **App Service** in the figure; data flow steps (5) and (6)
   - `latestFor()`, [line 33](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L33): single-partition query per location
   - `/api/latest`, `/api/history`, `/api/status`: lines [77](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L77), [91](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L91), [108](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L108)
   - `overallStatus()`, [line 64](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L64): worst location wins
