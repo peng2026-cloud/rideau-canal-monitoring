@@ -245,21 +245,26 @@ SELECT * INTO [blob-output] FROM WithStatus
 
 Each list follows one dashed frame of the figure; (1) to (6) are the data flow steps in section 4.
 
-- **Sensor simulation script**: [sensor_simulator.py](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py)
-  1. [`main()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L98) → start one thread per location (threads) → [`run_sensor()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L74)
-  2. `run_sensor()` → ask for a new reading every 10 seconds (every 10 s) → [`SensorState.next_reading()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L47)
-  3. `next_reading()` → move each value a small random step towards its baseline (readings) → [`build_message()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L57)
-  4. `build_message()` → send the JSON body, content type `application/json` ((1) MQTT) → IoT Hub
-- **Stream Analytics query**: [query.sql](stream-analytics/query.sql)
-  1. IoT Hub → deliver the readings ((2) consumer group asa) → [`TIMESTAMP BY`, `TumblingWindow(minute, 5)`](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L19-L20)
-  2. `TumblingWindow` → average each location over 5 minutes of reading time (averages) → [`CASE`](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L33)
-  3. `CASE` → add Safe, Caution or Unsafe (status) → [`INTO cosmos-output`](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L42) and [`INTO blob-output`](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L45)
-  4. `INTO` → write the result ((3) cosmos-output) → Cosmos DB, and archive it ((4) blob-output) → Blob Storage
-- **Dashboard API endpoints**: [server.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js)
-  1. Cosmos DB → return the newest window and the last hour of one location ((5) SQL query) → [`latestFor()`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L33), [`historyFor()`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L47)
-  2. `latestFor()` → pass the latest result of each location (latest) → [`overallStatus()`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L64)
-  3. `overallStatus()` → pick the worst location and return everything as JSON (JSON) → [`/api/latest`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L77), [`/api/history`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L91), [`/api/status`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L108)
-  4. the API → feed the page, which refreshes every 30 seconds ((6) every 30 s) → NCC staff
+**Sensor simulation script**: [sensor_simulator.py](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py)
+
+1. [`main()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L98) → start one thread per location (threads) → [`run_sensor()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L74)
+2. `run_sensor()` → ask for a new reading every 10 seconds (every 10 s) → [`SensorState.next_reading()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L47)
+3. `next_reading()` → move each value a small random step towards its baseline (readings) → [`build_message()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L57)
+4. `build_message()` → send the JSON body, content type `application/json` ((1) MQTT) → IoT Hub
+
+**Stream Analytics query**: [query.sql](stream-analytics/query.sql)
+
+1. IoT Hub → deliver the readings ((2) consumer group asa) → [`TIMESTAMP BY`, `TumblingWindow(minute, 5)`](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L19-L20)
+2. `TumblingWindow` → average each location over 5 minutes of reading time (averages) → [`CASE`](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L33)
+3. `CASE` → add Safe, Caution or Unsafe (status) → [`INTO cosmos-output`](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L42) and [`INTO blob-output`](https://github.com/peng2026-cloud/rideau-canal-monitoring/blob/main/stream-analytics/query.sql#L45)
+4. `INTO` → write the result ((3) cosmos-output) → Cosmos DB, and archive it ((4) blob-output) → Blob Storage
+
+**Dashboard API endpoints**: [server.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js)
+
+1. Cosmos DB → return the newest window and the last hour of one location ((5) SQL query) → [`latestFor()`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L33), [`historyFor()`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L47)
+2. `latestFor()` → pass the latest result of each location (latest) → [`overallStatus()`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L64)
+3. `overallStatus()` → pick the worst location and return everything as JSON (JSON) → [`/api/latest`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L77), [`/api/history`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L91), [`/api/status`](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L108)
+4. the API → feed the page, which refreshes every 30 seconds ((6) every 30 s) → NCC staff
 
 ## 8. Setup Instructions
 
