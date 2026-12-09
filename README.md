@@ -247,10 +247,10 @@ Each list follows one dashed frame of the figure; (1) to (6) are the data flow s
 
 **Sensor simulation script**: [sensor_simulator.py](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py)
 
-1. [`main()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L98) → start one thread per location (threads) → [`run_sensor()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L74)
+1. [`main()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L98) → start one worker for each location (threads) → [`run_sensor()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L74)
 2. `run_sensor()` → ask for a new reading every 10 seconds (every 10 s) → [`SensorState.next_reading()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L47)
-3. `next_reading()` → move each value a small random step towards its baseline (readings) → [`build_message()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L57)
-4. `build_message()` → send the JSON body, content type `application/json` ((1) MQTT) → IoT Hub
+3. `next_reading()` → change each value a little, staying near its normal level (readings) → [`build_message()`](https://github.com/peng2026-cloud/rideau-canal-sensor-simulation/blob/main/sensor_simulator.py#L57)
+4. `build_message()` → pack the four readings into one JSON message and send it ((1) MQTT) → IoT Hub
 
 **Stream Analytics query**: [query.sql](stream-analytics/query.sql)
 
