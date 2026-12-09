@@ -322,7 +322,7 @@ Test run: 40 minutes on 2026-12-08, 12:28 to 13:08 Eastern.
 |---|---|
 | **Times in UTC**<ul><li>times are in UTC, not Ottawa time</li><li>13:35 in Ottawa is 18:35 in Cosmos DB and folder 18 in Blob Storage</li><li>cannot be changed ([Microsoft, 2025, "Output configuration" section](https://learn.microsoft.com/en-us/azure/stream-analytics/blob-storage-azure-data-lake-gen2-output#:~:text=The%20time%20stamp%20of%20the%20created%20folder%20structure%20follows%20UTC%20and%20not%20local%20time))</li></ul> | <ul><li>keep UTC in storage</li><li>the dashboard shows local time ([app.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/public/app.js#L27-L28))</li></ul> |
 | **Newest results not on top**<ul><li>Data Explorer does not show the newest results first</li></ul> | <ul><li>add `ORDER BY c.windowEnd DESC` to the filter</li></ul> |
-| **Waiting for data**<ul><li>new data appears only every 5 minutes</li><li>the first data comes about 8 minutes after starting the job</li></ul> | <ul><li>start the job and the simulator 10 minutes before recording</li></ul> |
+| **Waiting for data**<ul><li>new data appears only every 5 minutes</li><li>the first data comes up to 6 minutes after starting Stream Analytics: 1 minute to start, then up to 5 minutes until the first window closes</li></ul> | <ul><li>start Stream Analytics and the simulator 10 minutes before recording</li></ul> |
 | **Portal only**<ul><li>the video must use the Azure Portal, where pages are slow to find</li><li>the CLI cannot read Cosmos DB documents</li></ul> | <ul><li>direct portal links in section 7.1</li><li>all links opened in tabs before recording</li></ul> |
 
 ## 11. AI Tools Disclosure
