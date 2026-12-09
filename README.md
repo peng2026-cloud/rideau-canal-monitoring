@@ -320,10 +320,10 @@ Test run: 40 minutes on 2026-12-08, 12:28 to 13:08 Eastern.
 
 | Challenge | Solution |
 |---|---|
-| **Times in UTC**<ul><li>13:35 in Ottawa is 18:35 in Cosmos DB and folder 18 in Blob Storage</li><li>cannot be changed ([Microsoft, 2025, "Output configuration" section](https://learn.microsoft.com/en-us/azure/stream-analytics/blob-storage-azure-data-lake-gen2-output#:~:text=The%20time%20stamp%20of%20the%20created%20folder%20structure%20follows%20UTC%20and%20not%20local%20time))</li></ul> | <ul><li>the dashboard shows local time ([app.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/public/app.js#L27-L28))</li></ul> |
+| **Times in UTC**<ul><li>13:35 in Ottawa is 18:35 in Cosmos DB and folder 18 in Blob Storage</li><li>cannot be changed ([Microsoft, 2025, "Output configuration" section](https://learn.microsoft.com/en-us/azure/stream-analytics/blob-storage-azure-data-lake-gen2-output#:~:text=The%20time%20stamp%20of%20the%20created%20folder%20structure%20follows%20UTC%20and%20not%20local%20time))</li></ul> | <ul><li>read UTC as Ottawa time plus 5 hours</li><li>the dashboard shows local time ([app.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/public/app.js#L27-L28))</li></ul> |
 | **Newest results not on top**<ul><li>Data Explorer does not sort by time</li></ul> | <ul><li>`ORDER BY c.windowEnd DESC`</li></ul> |
-| **Waiting for data**<ul><li>one result every 5 minutes</li><li>the first result up to 6 minutes after starting Stream Analytics</li></ul> | <ul><li>start 10 minutes before recording</li></ul> |
-| **Portal only**<ul><li>the video must use the portal, where pages are slow to find</li><li>the CLI cannot read Cosmos DB documents</li></ul> | <ul><li>direct links in section 7.1, opened in tabs</li></ul> |
+| **Waiting for data**<ul><li>one result every 5 minutes</li><li>the first result up to 6 minutes after starting Stream Analytics</li></ul> | <ul><li>start Stream Analytics and the simulator, then wait for a few windows before recording</li></ul> |
+| **Portal only**<ul><li>the video must use the portal, where pages are slow to find</li><li>the CLI cannot read Cosmos DB documents</li></ul> | <ul><li>direct portal links in the README demo steps (section 7.1)</li></ul> |
 
 ## 11. AI Tools Disclosure
 
