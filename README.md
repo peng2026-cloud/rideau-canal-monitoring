@@ -298,28 +298,23 @@ Each list follows one dashed frame of the figure; (1) to (6) are the data flow s
 
 Test run: 40 minutes on 2026-12-08, 12:28 to 13:08 Eastern.
 
-| Location | Windows (full) | Mean ice (cm) | Ice range (cm) | Mean surface (°C) | Surface range (°C) | Max snow (cm) | Mean external (°C) | Status |
-|---|---|---|---|---|---|---|---|---|
-| Dow's Lake | 9 (7) | 33.96 | 30.05 to 37.85 | -6.10 | -8.48 to -3.62 | 6.64 | -12.12 | Safe in 9 of 9 |
-| Fifth Avenue | 9 (7) | 27.81 | 23.35 to 31.57 | -0.95 | -3.60 to 1.46 | 7.40 | -7.17 | Caution in 9 of 9 |
-| NAC | 9 (7) | 24.97 | 21.58 to 28.48 | 0.24 | -2.82 to 3.06 | 4.61 | -2.94 | Unsafe in 9 of 9 |
+| Location | Windows (full) | Mean ice (cm) | Mean surface (°C) | Mean air (°C) | Status |
+|---|---|---|---|---|---|
+| Dow's Lake | 9 (7) | 33.96 | -6.10 | -12.12 | Safe in 9 of 9 |
+| Fifth Avenue | 9 (7) | 27.81 | -0.95 | -7.17 | Caution in 9 of 9 |
+| NAC | 9 (7) | 24.97 | 0.24 | -2.94 | Unsafe in 9 of 9 |
 
-- **Fifth Avenue:** average ice 27.81 cm passes the 25 cm Caution threshold; the surface (-0.95 °C, above -2 °C) keeps it from Safe.
-- **NAC:** average ice 24.97 cm is under 25 cm and the surface is above 0 °C, so it is Unsafe in every window.
-- **Smoothing:** single readings at Fifth Avenue reached Safe values (31.57 cm, -3.60 °C), but no 5-minute average did, so the badge never flickered.
-- **Pattern from the simulator:** colder air goes with thicker ice (Dow's Lake -12.12 °C and 33.96 cm, NAC -2.94 °C and 24.97 cm); this comes from the baselines I set, not from real sensors.
+- **Fifth Avenue:** the ice (27.81 cm) is above the 25 cm Caution line, but the surface (-0.95 °C) is warmer than -2 °C, so it never reaches Safe.
+- **NAC:** the ice is under 25 cm and the surface is above 0 °C, so it is Unsafe in every window.
+- **No flicker:** single readings at Fifth Avenue sometimes reached Safe values (31.57 cm, -3.60 °C), but no 5-minute average did, so the status never jumped back and forth. The cost is a delay of up to 5 minutes before a real change shows.
+- **Colder air, thicker ice:** this pattern comes from the normal levels I set in the simulator, not from real sensors.
 
 ### System performance observations
 
-- **Completeness:** 27 aggregations (9 windows × 3 locations) from 712 readings in Cosmos DB; the same 27 lines in Blob Storage (18 in hour 17, 9 in hour 18).
-- **Window size:** full windows hold 29 or 30 readings; the first (5) and last (24 or 25) are partial because the job started and the simulator stopped mid-window.
-- **Latency:** a document reached Cosmos DB 7.3 seconds after its window closed on average (1 to 27 seconds).
-- **Load:** IoT Hub received 18 messages a minute; Stream Analytics at 1/3 streaming unit used about 1% CPU and 24% memory.
-
-### Reflection
-
-- A 5-minute tumbling window removes sensor noise, at the cost of up to 5 minutes of delay before a change shows.
-- A real deployment would add an alert on single extreme readings, such as any reading above 0 °C at a Safe location.
+- **Completeness:** 712 readings became 27 results (9 windows × 3 locations); all 27 are in Cosmos DB and in Blob Storage.
+- **Window size:** a full window holds 29 or 30 readings; the first and last windows hold fewer because the run started and stopped in the middle of a window.
+- **Latency:** a result reached Cosmos DB 7.3 seconds after its window closed, on average (1 to 27 seconds).
+- **Load:** IoT Hub received 18 messages a minute; Stream Analytics used about 1% CPU and 24% memory.
 
 ## 10. Challenges and Solutions
 
