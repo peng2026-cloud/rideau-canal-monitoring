@@ -325,6 +325,7 @@ Test run: 40 minutes on 2026-12-08, 12:28 to 13:08 Eastern.
 | IoT Hub F1 allows 8,000 messages a day; three sensors send 25,920 a day. | The simulator takes `--duration` and runs only for tests and the demo. |
 | Times did not match my clock: Stream Analytics stores `windowEnd` in UTC, so a 13:35 Ottawa window shows as 18:35 in Cosmos DB, and Blob Storage puts it in the folder for hour 18. | The dashboard turns UTC into local time in the browser ([app.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/public/app.js#L27-L28)); the demo steps mark where a time is UTC. |
 | The newest results were not on top in Cosmos DB Data Explorer: its default query `SELECT * FROM c` has no `ORDER BY`, so the oldest windows came first. | Added `ORDER BY c.windowEnd DESC` to the filter (screenshot 05); the dashboard's own query also sorts, newest first ([server.js line 37](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/server.js#L37)). |
+| Nothing to see right after starting: the job takes 2 to 3 minutes to start, and a result appears only when a 5-minute window closes, so the first data came about 8 minutes later. | Started the job and the simulator about 10 minutes before recording, and recorded the IoT Hub and Stream Analytics pages first while the first window filled. |
 | Port 3000 was taken on my PC. | The server reads `PORT`; the local run used `PORT=3100`. |
 
 ## 11. AI Tools Disclosure
