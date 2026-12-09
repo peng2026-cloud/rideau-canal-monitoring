@@ -318,12 +318,10 @@ Test run: 40 minutes on 2026-12-08, 12:28 to 13:08 Eastern.
 
 ## 10. Challenges and Solutions
 
-| Challenge | Solution |
-|---|---|
-| Times are in UTC, not Ottawa time, and cannot be changed: 13:35 in Ottawa is 18:35 in Cosmos DB and folder 18 in Blob Storage ([Microsoft, 2025, "Output configuration" section](https://learn.microsoft.com/en-us/azure/stream-analytics/blob-storage-azure-data-lake-gen2-output#:~:text=The%20time%20stamp%20of%20the%20created%20folder%20structure%20follows%20UTC%20and%20not%20local%20time)). | Keep UTC in storage; the dashboard shows local time ([app.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/public/app.js#L27-L28)). |
-| Data Explorer does not show the newest results first. | Add `ORDER BY c.windowEnd DESC` to the filter. |
-| New data appears only every 5 minutes, about 8 minutes after starting the job. | Start the job and the simulator 10 minutes before recording. |
-| The video must use the Azure Portal, where pages are slow to find; the CLI cannot read Cosmos DB documents. | Direct portal links in section 7.1, opened in tabs before recording. |
+- **Times in UTC:** times are in UTC, not Ottawa time, and cannot be changed: 13:35 in Ottawa is 18:35 in Cosmos DB and folder 18 in Blob Storage ([Microsoft, 2025, "Output configuration" section](https://learn.microsoft.com/en-us/azure/stream-analytics/blob-storage-azure-data-lake-gen2-output#:~:text=The%20time%20stamp%20of%20the%20created%20folder%20structure%20follows%20UTC%20and%20not%20local%20time)). Solution: keep UTC in storage; the dashboard shows local time ([app.js](https://github.com/peng2026-cloud/rideau-canal-dashboard/blob/main/public/app.js#L27-L28)).
+- **Newest results not on top:** Data Explorer does not show the newest results first. Solution: add `ORDER BY c.windowEnd DESC` to the filter.
+- **Waiting for data:** new data appears only every 5 minutes, about 8 minutes after starting the job. Solution: start the job and the simulator 10 minutes before recording.
+- **Portal only:** the video must use the Azure Portal, where pages are slow to find; the CLI cannot read Cosmos DB documents. Solution: direct portal links in section 7.1, opened in tabs before recording.
 
 ## 11. AI Tools Disclosure
 
