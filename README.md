@@ -156,7 +156,7 @@ SELECT * INTO [blob-output] FROM WithStatus
 
 ## 7. Video Demonstration
 
-- YouTube: VIDEO_LINK_HERE
+- YouTube: <https://www.youtube.com/watch?v=NvQ7G5r7POA>
 
 ### 7.1 Live demo
 
